@@ -1,0 +1,160 @@
+{
+  "text": "The rollout that the team that owns billing approved failed.",
+  "sentences": [
+    {
+      "tokens": [
+        [
+          0,
+          3
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          17,
+          20
+        ],
+        [
+          21,
+          25
+        ],
+        [
+          26,
+          30
+        ],
+        [
+          31,
+          35
+        ],
+        [
+          36,
+          43
+        ],
+        [
+          44,
+          52
+        ],
+        [
+          53,
+          59
+        ],
+        [
+          59,
+          60
+        ]
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "The",
+          "upos": "DET",
+          "head": 2,
+          "deprel": "det",
+          "token": 0,
+          "feats": []
+        },
+        {
+          "id": 2,
+          "text": "rollout",
+          "upos": "NOUN",
+          "head": 10,
+          "deprel": "nsubj",
+          "token": 1,
+          "feats": []
+        },
+        {
+          "id": 3,
+          "text": "that",
+          "upos": "PRON",
+          "head": 9,
+          "deprel": "obj",
+          "token": 2,
+          "feats": []
+        },
+        {
+          "id": 4,
+          "text": "the",
+          "upos": "DET",
+          "head": 5,
+          "deprel": "det",
+          "token": 3,
+          "feats": []
+        },
+        {
+          "id": 5,
+          "text": "team",
+          "upos": "NOUN",
+          "head": 9,
+          "deprel": "nsubj",
+          "token": 4,
+          "feats": []
+        },
+        {
+          "id": 6,
+          "text": "that",
+          "upos": "PRON",
+          "head": 7,
+          "deprel": "nsubj",
+          "token": 5,
+          "feats": []
+        },
+        {
+          "id": 7,
+          "text": "owns",
+          "upos": "VERB",
+          "head": 5,
+          "deprel": "acl:relcl",
+          "token": 6,
+          "feats": [
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 8,
+          "text": "billing",
+          "upos": "NOUN",
+          "head": 7,
+          "deprel": "obj",
+          "token": 7,
+          "feats": []
+        },
+        {
+          "id": 9,
+          "text": "approved",
+          "upos": "VERB",
+          "head": 2,
+          "deprel": "acl:relcl",
+          "token": 8,
+          "feats": [
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 10,
+          "text": "failed",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 9,
+          "feats": [
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 11,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 10,
+          "deprel": "punct",
+          "token": 10,
+          "feats": []
+        }
+      ]
+    }
+  ]
+}

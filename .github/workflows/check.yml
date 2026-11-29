@@ -1,0 +1,23 @@
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.13"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: .venv/bin/python -m prose_complexity.provision
+      - run: .venv/bin/ruff check src tests tools
+      - run: .venv/bin/ruff format --check src tests tools
+      - run: .venv/bin/pytest -q

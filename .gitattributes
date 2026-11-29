@@ -1,0 +1,2 @@
+* text=auto eol=lf
+tests/fixtures/parser-input.txt -text whitespace=cr-at-eol

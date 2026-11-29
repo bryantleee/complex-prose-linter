@@ -1,0 +1,1225 @@
+{
+  "runtime_profile": "en-ewt-cpu-v1-sha256:4cf918f497b03f1332a08263f53fb7eda81b35313121a9d83e000e7481b38df1",
+  "sentences": [
+    {
+      "tokens": [
+        {
+          "start": 0,
+          "end": 3
+        },
+        {
+          "start": 4,
+          "end": 11
+        },
+        {
+          "start": 12,
+          "end": 16
+        },
+        {
+          "start": 17,
+          "end": 20
+        },
+        {
+          "start": 21,
+          "end": 25
+        },
+        {
+          "start": 26,
+          "end": 30
+        },
+        {
+          "start": 31,
+          "end": 35
+        },
+        {
+          "start": 36,
+          "end": 43
+        },
+        {
+          "start": 44,
+          "end": 52
+        },
+        {
+          "start": 53,
+          "end": 59
+        },
+        {
+          "start": 59,
+          "end": 60
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "The",
+          "upos": "DET",
+          "head": 2,
+          "deprel": "det",
+          "token": 0,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "rollout",
+          "upos": "NOUN",
+          "head": 9,
+          "deprel": "nsubj",
+          "token": 1,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "that",
+          "upos": "PRON",
+          "head": 7,
+          "deprel": "obj",
+          "token": 2,
+          "feats": [
+            "PronType=Rel"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "the",
+          "upos": "DET",
+          "head": 5,
+          "deprel": "det",
+          "token": 3,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "team",
+          "upos": "NOUN",
+          "head": 9,
+          "deprel": "nsubj",
+          "token": 4,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 6,
+          "text": "that",
+          "upos": "PRON",
+          "head": 7,
+          "deprel": "nsubj",
+          "token": 5,
+          "feats": [
+            "PronType=Rel"
+          ]
+        },
+        {
+          "id": 7,
+          "text": "owns",
+          "upos": "VERB",
+          "head": 5,
+          "deprel": "acl:relcl",
+          "token": 6,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Pres",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 8,
+          "text": "billing",
+          "upos": "NOUN",
+          "head": 7,
+          "deprel": "obj",
+          "token": 7,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 9,
+          "text": "approved",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 8,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 10,
+          "text": "failed",
+          "upos": "VERB",
+          "head": 9,
+          "deprel": "xcomp",
+          "token": 9,
+          "feats": [
+            "Tense=Past",
+            "VerbForm=Part",
+            "Voice=Pass"
+          ]
+        },
+        {
+          "id": 11,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 9,
+          "deprel": "punct",
+          "token": 10,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 62,
+          "end": 65
+        },
+        {
+          "start": 66,
+          "end": 74
+        },
+        {
+          "start": 75,
+          "end": 81
+        },
+        {
+          "start": 82,
+          "end": 88
+        },
+        {
+          "start": 89,
+          "end": 96
+        },
+        {
+          "start": 97,
+          "end": 103
+        },
+        {
+          "start": 103,
+          "end": 104
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "The",
+          "upos": "DET",
+          "head": 5,
+          "deprel": "det",
+          "token": 0,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "security",
+          "upos": "NOUN",
+          "head": 3,
+          "deprel": "compound",
+          "token": 1,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "policy",
+          "upos": "NOUN",
+          "head": 5,
+          "deprel": "compound",
+          "token": 2,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "review",
+          "upos": "NOUN",
+          "head": 5,
+          "deprel": "compound",
+          "token": 3,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "process",
+          "upos": "NOUN",
+          "head": 6,
+          "deprel": "nsubj",
+          "token": 4,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 6,
+          "text": "failed",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 5,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 7,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 6,
+          "deprel": "punct",
+          "token": 6,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 106,
+          "end": 109
+        },
+        {
+          "start": 110,
+          "end": 114
+        },
+        {
+          "start": 114,
+          "end": 115
+        },
+        {
+          "start": 116,
+          "end": 123
+        },
+        {
+          "start": 124,
+          "end": 127
+        },
+        {
+          "start": 128,
+          "end": 131
+        },
+        {
+          "start": 132,
+          "end": 138
+        },
+        {
+          "start": 139,
+          "end": 141
+        },
+        {
+          "start": 142,
+          "end": 145
+        },
+        {
+          "start": 146,
+          "end": 154
+        },
+        {
+          "start": 155,
+          "end": 162
+        },
+        {
+          "start": 162,
+          "end": 163
+        },
+        {
+          "start": 164,
+          "end": 166
+        },
+        {
+          "start": 167,
+          "end": 172
+        },
+        {
+          "start": 172,
+          "end": 173
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "The",
+          "upos": "DET",
+          "head": 2,
+          "deprel": "det",
+          "token": 0,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "plan",
+          "upos": "NOUN",
+          "head": 14,
+          "deprel": "nsubj",
+          "token": 1,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 3,
+          "text": ",",
+          "upos": "PUNCT",
+          "head": 7,
+          "deprel": "punct",
+          "token": 2,
+          "feats": []
+        },
+        {
+          "id": 4,
+          "text": "despite",
+          "upos": "ADP",
+          "head": 7,
+          "deprel": "case",
+          "token": 3,
+          "feats": []
+        },
+        {
+          "id": 5,
+          "text": "all",
+          "upos": "DET",
+          "head": 7,
+          "deprel": "det:predet",
+          "token": 4,
+          "feats": [
+            "PronType=Tot"
+          ]
+        },
+        {
+          "id": 6,
+          "text": "the",
+          "upos": "DET",
+          "head": 7,
+          "deprel": "det",
+          "token": 5,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 7,
+          "text": "delays",
+          "upos": "NOUN",
+          "head": 14,
+          "deprel": "obl",
+          "token": 6,
+          "feats": [
+            "Number=Plur"
+          ]
+        },
+        {
+          "id": 8,
+          "text": "in",
+          "upos": "ADP",
+          "head": 11,
+          "deprel": "case",
+          "token": 7,
+          "feats": []
+        },
+        {
+          "id": 9,
+          "text": "the",
+          "upos": "DET",
+          "head": 11,
+          "deprel": "det",
+          "token": 8,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 10,
+          "text": "approval",
+          "upos": "NOUN",
+          "head": 11,
+          "deprel": "compound",
+          "token": 9,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 11,
+          "text": "process",
+          "upos": "NOUN",
+          "head": 7,
+          "deprel": "nmod",
+          "token": 10,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 12,
+          "text": ",",
+          "upos": "PUNCT",
+          "head": 2,
+          "deprel": "punct",
+          "token": 11,
+          "feats": []
+        },
+        {
+          "id": 13,
+          "text": "is",
+          "upos": "AUX",
+          "head": 14,
+          "deprel": "cop",
+          "token": 12,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Pres",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 14,
+          "text": "sound",
+          "upos": "NOUN",
+          "head": 0,
+          "deprel": "root",
+          "token": 13,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 15,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 14,
+          "deprel": "punct",
+          "token": 14,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 175,
+          "end": 176
+        },
+        {
+          "start": 177,
+          "end": 182
+        },
+        {
+          "start": 183,
+          "end": 186
+        },
+        {
+          "start": 187,
+          "end": 192
+        },
+        {
+          "start": 193,
+          "end": 195
+        },
+        {
+          "start": 196,
+          "end": 200
+        },
+        {
+          "start": 201,
+          "end": 205
+        },
+        {
+          "start": 206,
+          "end": 210
+        },
+        {
+          "start": 210,
+          "end": 211
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "I",
+          "upos": "PRON",
+          "head": 2,
+          "deprel": "nsubj",
+          "token": 0,
+          "feats": [
+            "Case=Nom",
+            "Number=Sing",
+            "Person=1",
+            "PronType=Prs"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "think",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 1,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=1",
+            "Tense=Pres",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "she",
+          "upos": "PRON",
+          "head": 4,
+          "deprel": "nsubj",
+          "token": 2,
+          "feats": [
+            "Case=Nom",
+            "Gender=Fem",
+            "Number=Sing",
+            "Person=3",
+            "PronType=Prs"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "knows",
+          "upos": "VERB",
+          "head": 2,
+          "deprel": "ccomp",
+          "token": 3,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Pres",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "he",
+          "upos": "PRON",
+          "head": 6,
+          "deprel": "nsubj",
+          "token": 4,
+          "feats": [
+            "Case=Nom",
+            "Gender=Masc",
+            "Number=Sing",
+            "Person=3",
+            "PronType=Prs"
+          ]
+        },
+        {
+          "id": 6,
+          "text": "said",
+          "upos": "VERB",
+          "head": 4,
+          "deprel": "ccomp",
+          "token": 5,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 7,
+          "text": "they",
+          "upos": "PRON",
+          "head": 8,
+          "deprel": "nsubj",
+          "token": 6,
+          "feats": [
+            "Case=Nom",
+            "Number=Plur",
+            "Person=3",
+            "PronType=Prs"
+          ]
+        },
+        {
+          "id": 8,
+          "text": "left",
+          "upos": "VERB",
+          "head": 6,
+          "deprel": "ccomp",
+          "token": 7,
+          "feats": [
+            "Mood=Ind",
+            "Number=Plur",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 9,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 2,
+          "deprel": "punct",
+          "token": 8,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 213,
+          "end": 216
+        },
+        {
+          "start": 217,
+          "end": 222
+        },
+        {
+          "start": 223,
+          "end": 225
+        },
+        {
+          "start": 225,
+          "end": 226
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "Éva",
+          "upos": "PROPN",
+          "head": 4,
+          "deprel": "nsubj",
+          "token": 0,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "ca",
+          "upos": "AUX",
+          "head": 4,
+          "deprel": "aux",
+          "token": 1,
+          "feats": [
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "n’t",
+          "upos": "PART",
+          "head": 4,
+          "deprel": "advmod",
+          "token": 1,
+          "feats": [
+            "Polarity=Neg"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "go",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 2,
+          "feats": [
+            "VerbForm=Inf"
+          ]
+        },
+        {
+          "id": 5,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 4,
+          "deprel": "punct",
+          "token": 3,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 227,
+          "end": 229
+        },
+        {
+          "start": 230,
+          "end": 234
+        },
+        {
+          "start": 234,
+          "end": 235
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "We",
+          "upos": "PRON",
+          "head": 2,
+          "deprel": "nsubj",
+          "token": 0,
+          "feats": [
+            "Case=Nom",
+            "Number=Plur",
+            "Person=1",
+            "PronType=Prs"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "left",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 1,
+          "feats": [
+            "Mood=Ind",
+            "Number=Plur",
+            "Person=1",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 2,
+          "deprel": "punct",
+          "token": 2,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 237,
+          "end": 240
+        },
+        {
+          "start": 241,
+          "end": 245
+        },
+        {
+          "start": 246,
+          "end": 254
+        },
+        {
+          "start": 255,
+          "end": 258
+        },
+        {
+          "start": 259,
+          "end": 266
+        },
+        {
+          "start": 266,
+          "end": 267
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "The",
+          "upos": "DET",
+          "head": 2,
+          "deprel": "det",
+          "token": 0,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "team",
+          "upos": "NOUN",
+          "head": 3,
+          "deprel": "nsubj",
+          "token": 1,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "approved",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 2,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "the",
+          "upos": "DET",
+          "head": 5,
+          "deprel": "det",
+          "token": 3,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "rollout",
+          "upos": "NOUN",
+          "head": 3,
+          "deprel": "obj",
+          "token": 4,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 6,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 3,
+          "deprel": "punct",
+          "token": 5,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 268,
+          "end": 271
+        },
+        {
+          "start": 272,
+          "end": 279
+        },
+        {
+          "start": 280,
+          "end": 286
+        },
+        {
+          "start": 286,
+          "end": 287
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "The",
+          "upos": "DET",
+          "head": 2,
+          "deprel": "det",
+          "token": 0,
+          "feats": [
+            "Definite=Def",
+            "PronType=Art"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "rollout",
+          "upos": "NOUN",
+          "head": 3,
+          "deprel": "nsubj",
+          "token": 1,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "failed",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 2,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 4,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 3,
+          "deprel": "punct",
+          "token": 3,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 289,
+          "end": 291
+        },
+        {
+          "start": 292,
+          "end": 296
+        },
+        {
+          "start": 297,
+          "end": 300
+        },
+        {
+          "start": 301,
+          "end": 305
+        },
+        {
+          "start": 306,
+          "end": 309
+        },
+        {
+          "start": 310,
+          "end": 312
+        },
+        {
+          "start": 313,
+          "end": 319
+        },
+        {
+          "start": 319,
+          "end": 320
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "We",
+          "upos": "PRON",
+          "head": 2,
+          "deprel": "nsubj",
+          "token": 0,
+          "feats": [
+            "Case=Nom",
+            "Number=Plur",
+            "Person=1",
+            "PronType=Prs"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "know",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 1,
+          "feats": [
+            "Mood=Ind",
+            "Number=Plur",
+            "Person=1",
+            "Tense=Pres",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "she",
+          "upos": "PRON",
+          "head": 4,
+          "deprel": "nsubj",
+          "token": 2,
+          "feats": [
+            "Case=Nom",
+            "Gender=Fem",
+            "Number=Sing",
+            "Person=3",
+            "PronType=Prs"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "left",
+          "upos": "VERB",
+          "head": 2,
+          "deprel": "ccomp",
+          "token": 3,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 5,
+          "text": "and",
+          "upos": "CCONJ",
+          "head": 7,
+          "deprel": "cc",
+          "token": 4,
+          "feats": []
+        },
+        {
+          "id": 6,
+          "text": "he",
+          "upos": "PRON",
+          "head": 7,
+          "deprel": "nsubj",
+          "token": 5,
+          "feats": [
+            "Case=Nom",
+            "Gender=Masc",
+            "Number=Sing",
+            "Person=3",
+            "PronType=Prs"
+          ]
+        },
+        {
+          "id": 7,
+          "text": "stayed",
+          "upos": "VERB",
+          "head": 2,
+          "deprel": "conj",
+          "token": 6,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 8,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 2,
+          "deprel": "punct",
+          "token": 7,
+          "feats": []
+        }
+      ]
+    },
+    {
+      "tokens": [
+        {
+          "start": 322,
+          "end": 325
+        },
+        {
+          "start": 326,
+          "end": 330
+        },
+        {
+          "start": 331,
+          "end": 335
+        },
+        {
+          "start": 336,
+          "end": 343
+        },
+        {
+          "start": 343,
+          "end": 344
+        }
+      ],
+      "words": [
+        {
+          "id": 1,
+          "text": "New",
+          "upos": "ADJ",
+          "head": 2,
+          "deprel": "amod",
+          "token": 0,
+          "feats": [
+            "Degree=Pos"
+          ]
+        },
+        {
+          "id": 2,
+          "text": "York",
+          "upos": "PROPN",
+          "head": 3,
+          "deprel": "compound",
+          "token": 1,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 3,
+          "text": "City",
+          "upos": "PROPN",
+          "head": 4,
+          "deprel": "nsubj",
+          "token": 2,
+          "feats": [
+            "Number=Sing"
+          ]
+        },
+        {
+          "id": 4,
+          "text": "changed",
+          "upos": "VERB",
+          "head": 0,
+          "deprel": "root",
+          "token": 3,
+          "feats": [
+            "Mood=Ind",
+            "Number=Sing",
+            "Person=3",
+            "Tense=Past",
+            "VerbForm=Fin"
+          ]
+        },
+        {
+          "id": 5,
+          "text": ".",
+          "upos": "PUNCT",
+          "head": 4,
+          "deprel": "punct",
+          "token": 4,
+          "feats": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "status": "provisional editorial review; not independently adjudicated",
+  "runtime_profile": "en-ewt-cpu-v1-sha256:4cf918f497b03f1332a08263f53fb7eda81b35313121a9d83e000e7481b38df1",
+  "reference_thresholds": {
+    "nested_clauses": 2,
+    "subject_predicate_gap": 7,
+    "noun_stack": 3
+  },
+  "candidate_thresholds": {
+    "nested_clauses": 3,
+    "subject_predicate_gap": 7,
+    "noun_stack": 4
+  },
+  "baseline_word_count_threshold": 28,
+  "selection": "Maximize development F0.5, then fewer flagged sentences, then lexicographic thresholds. Match baseline warning-sentence count on development only, choosing the higher cutoff on ties.",
+  "results": {
+    "development": {
+      "reference": {
+        "true_positive": 3,
+        "false_positive": 11,
+        "false_negative": 2,
+        "true_negative": 75,
+        "precision": 0.21428571428571427,
+        "recall": 0.6,
+        "sentence_count": 100,
+        "uncertain_excluded": 9,
+        "warning_sentences": 15,
+        "warning_sentences_per_100": 15.0,
+        "warnings": 16,
+        "warnings_per_100": 16.0
+      },
+      "development_candidate": {
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 4,
+        "true_negative": 86,
+        "precision": 1.0,
+        "recall": 0.2,
+        "sentence_count": 100,
+        "uncertain_excluded": 9,
+        "warning_sentences": 2,
+        "warning_sentences_per_100": 2.0,
+        "warnings": 2,
+        "warnings_per_100": 2.0
+      },
+      "word_count_baseline": {
+        "true_positive": 2,
+        "false_positive": 0,
+        "false_negative": 3,
+        "true_negative": 86,
+        "precision": 1.0,
+        "recall": 0.4,
+        "sentence_count": 100,
+        "uncertain_excluded": 9,
+        "warning_sentences": 2,
+        "warning_sentences_per_100": 2.0,
+        "warnings": 2,
+        "warnings_per_100": 2.0
+      }
+    },
+    "held_out": {
+      "reference": {
+        "true_positive": 4,
+        "false_positive": 7,
+        "false_negative": 0,
+        "true_negative": 59,
+        "precision": 0.36363636363636365,
+        "recall": 1.0,
+        "sentence_count": 80,
+        "uncertain_excluded": 10,
+        "warning_sentences": 11,
+        "warning_sentences_per_100": 13.75,
+        "warnings": 12,
+        "warnings_per_100": 15.0
+      },
+      "development_candidate": {
+        "true_positive": 2,
+        "false_positive": 1,
+        "false_negative": 2,
+        "true_negative": 65,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "sentence_count": 80,
+        "uncertain_excluded": 10,
+        "warning_sentences": 3,
+        "warning_sentences_per_100": 3.75,
+        "warnings": 3,
+        "warnings_per_100": 3.75
+      },
+      "word_count_baseline": {
+        "true_positive": 2,
+        "false_positive": 0,
+        "false_negative": 2,
+        "true_negative": 66,
+        "precision": 1.0,
+        "recall": 0.5,
+        "sentence_count": 80,
+        "uncertain_excluded": 10,
+        "warning_sentences": 2,
+        "warning_sentences_per_100": 2.5,
+        "warnings": 2,
+        "warnings_per_100": 2.5
+      }
+    }
+  }
+}

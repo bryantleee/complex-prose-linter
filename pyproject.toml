@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "complex-prose-linter"
+version = "0.1.0"
+description = "Local, evidence-based warnings for dense English sentence structure"
+readme = "README.md"
+requires-python = "==3.12.14"
+authors = [{name = "Bryant Lee"}]
+license = "MIT"
+dependencies = ["stanza==1.11.0", "torch==2.9.1+cpu"]
+
+[project.scripts]
+complex-prose-linter = "prose_complexity.cli:main"
+
+[dependency-groups]
+dev = ["pytest==8.4.2", "ruff==0.14.8", "markdown-it-py==4.0.0"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.uv]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prose_complexity"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["parser: requires provisioned, pinned Stanza model assets"]

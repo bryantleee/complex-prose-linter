@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "en/depparse/ewt_nocharlm.pt": "326d2e35debafb65b4983ac81b02c7f7a78d45fc6a0c49ea71cbab1729350940",
+    "en/lemma/ewt_nocharlm.pt": "fca3403dd003390e40e3cdcb2d9c737a334fd3ec8db905e24b16959b484bfa8b",
+    "en/mwt/ewt.pt": "73411a30da7638bbda2ebd9490e017d78feb4e029e90c9f5c9f37e5433292eb0",
+    "en/pos/ewt_nocharlm.pt": "67038ce603f183942006466f30dec5a2999490b52d143a55c52d231e8dd2c25c",
+    "en/pretrain/conll17.pt": "edde4c195f91ba45aab3f3a6254202011f284559da8a5ead5e62ce522f819c5e",
+    "en/tokenize/ewt.pt": "fc2fed0cd74dbaef1620bd3e776141ae76c4e28eb5aeff369b2715c31cc73cba",
+    "resources.json": "e334b4e200aeaa5c1903223de2f3be066f69d3a50a33c70aa1691407628de1ef"
+  },
+  "pipeline": {
+    "deterministic_algorithms": true,
+    "language": "en",
+    "mkldnn": false,
+    "package": "ewt_nocharlm",
+    "resources_version": "1.11.0"
+  },
+  "runtime": {
+    "machine": "x86_64",
+    "packages": {
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "emoji": "2.16.0",
+      "filelock": "4.3.2",
+      "fsspec": "2026.9.0",
+      "idna": "3.20",
+      "jinja2": "3.1.6",
+      "markupsafe": "3.0.4",
+      "mpmath": "1.3.0",
+      "networkx": "3.7",
+      "numpy": "2.5.5",
+      "protobuf": "7.36.2",
+      "requests": "2.34.2",
+      "setuptools": "84.2.1",
+      "stanza": "1.11.0",
+      "sympy": "1.14.0",
+      "torch": "2.9.1+cpu",
+      "tqdm": "4.70.1",
+      "typing-extensions": "4.16.0",
+      "urllib3": "2.8.0"
+    },
+    "python": "3.12.14",
+    "reference_os": "Debian 13",
+    "system": "Linux",
+    "threads": 1
+  }
+}
