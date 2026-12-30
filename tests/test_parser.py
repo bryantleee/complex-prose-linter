@@ -109,3 +109,24 @@ def test_saved_hand_tree_is_independent_of_parser_output():
     result = analyze(fixture["text"], parser=FixtureParser(fixture))
     assert result["sentences"][0]["metrics"]["nested_clauses"] == 2
     assert result["sentences"][0]["metrics"]["subject_predicate_gap"] == 7
+
+
+@pytest.mark.parser
+@needs_assets
+def test_interrupted_fields_and_clear_instructions():
+    parser = StanzaParser()
+    for text, expected in [
+        (
+            "A row for each tool, in order of priority, that the editor can load.",
+            {"complex_fragment", "modifier_distance"},
+        ),
+        (
+            "A list of steps for the user, in the order shown, that describes the process.",
+            {"complex_fragment", "modifier_chain"},
+        ),
+        ("A price, in whole units of currency, that no other product has.", {"complex_fragment"}),
+        ("It opens it when it sees it and closes it again.", {"pronoun_density"}),
+        ("Choose a unique value in points of armor.", set()),
+    ]:
+        (row,) = analyze(text, parser=parser)["sentences"]
+        assert {w["rule"] for w in row["warnings"]} == expected

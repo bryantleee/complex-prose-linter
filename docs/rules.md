@@ -39,6 +39,62 @@ not qualify. A nonconsecutive component is not split into smaller runs. The raw
 metric reports the largest qualifying component, even below threshold; zero
 means none exists.
 
+## Complex fragments and modifier distance
+
+Both rules look for a finite clause attached to a common or proper noun. The
+first counted word of the clause must follow the noun and be `that`, `which`,
+`who`, `whom`, `whose`, or `where` (case insensitive). The clause relation
+can be `acl` including subtypes, or `advcl:relcl`.
+
+**Modifier distance** counts words strictly between the noun and this first
+word. The evidence runs from the noun through the clause's last nonpunctuation
+word. Measuring to the opening word avoids counting a long subject inside
+a clause as an interruption. This rule uses the parser's choice of noun.
+A wrong attachment can give a misleading distance. The minimum threshold is 1.
+
+**Complex fragment** measures the length of a possible fragment in counted
+words. The sentence root must be a common or proper noun without finite marking.
+Starting at the root, follow noun dependents through `nmod`, `appos`, `conj`,
+or `list`, including subtypes. At least one of those nouns or the root must
+have a marked clause. A comma, colon, opening parenthesis, en dash, or em dash
+must intervene between the root and the start of that clause.
+
+A subject or copula on any visited noun rules out a fragment. So does a
+verb or finite predicate attached by `parataxis`, `appos`, `conj`, or `list`.
+There is one exception. Stanza sometimes attaches a trailing “that …” clause
+as `parataxis`. When its opening word is one of the markers above and is a
+direct `mark` dependent of that predicate, it qualifies for the fragment rule
+alone. Evidence covers the first through last counted words of the sentence.
+The minimum threshold is 1.
+
+## Modifier chains
+
+Group rightward `nmod` and `acl` edges from common or proper nouns. Count
+exact `nmod` edges and all `acl` subtypes, including nonfinite clauses.
+Modifiers of the same noun belong together. Continue through a modified noun
+to count its own modifiers, stopping at clause boundaries. For example,
+“maps of towns on rivers near roads with bridges” has four links. Possessives
+(`nmod:poss`), appositions and conjunctions contribute no links.
+
+The measurement is the largest group of at least two links. Evidence spans
+the starting noun through the final modifier head in source order. The minimum
+threshold is 2.
+
+## Pronoun density
+
+In each window of at most 16 counted words, count `PRON` tokens with one of
+these case-insensitive forms. Exclude expletives (exact `expl`).
+
+- `it`, `its`, `they`, `them`, `their`
+- `this`, `that`, `these`, `those`, `one`, `ones`, `what`, `which`
+
+At least one form must recur in the window. The measurement is the largest
+count, and the evidence runs from the first matching pronoun to the last.
+The minimum threshold is 2. A threshold above 16 suppresses this warning.
+The rule cannot tell whether the pronouns refer to different things.
+
+All four measurements return zero when there is no qualifying structure.
+
 ## Selection and offsets
 
 For each rule and sentence, choose the largest measurement, then the earliest

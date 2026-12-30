@@ -1,5 +1,7 @@
 # Evaluation
 
+## Original three-rule pilot
+
 The pilot has 180 sampled sentences from nine technical documents in one
 repository. Twenty per document were chosen by SHA-256 ordering of
 `pilot-v1:<sentence-id>`. Complete documents were assigned to development
@@ -21,7 +23,7 @@ examples therefore move the percentages substantially.
 Development search considers nested depths 2/3/4, subject gaps 7/10/12/16, and
 noun stacks 3/4/5/6. It maximizes F0.5, prioritizing precision, then favors fewer
 flagged sentences and lexicographic thresholds. It selects **3, 7, 4**, saved in
-`examples/technical-candidate.json`. Defaults remain **2, 7, 3**.
+`examples/technical-candidate.json`. Those three defaults remain **2, 7, 3**.
 
 The word-count baseline chooses a cutoff to match the candidate's flagged
 sentence count on development, preferring the higher cutoff on ties. It selects
@@ -56,8 +58,67 @@ comments get no warning. Keep the tool advisory.
 
 Prioritize exact source mappings and inline-code handling, then compare parsers
 on the same hand-verified and real examples. Investigate object relatives with
-omitted relativizers and long dependencies against recurring misses. Do not add
-pronoun-count warnings without contextual labels: clear prose uses pronouns too.
+omitted relativizers and long dependencies against recurring misses.
+
+## Markdown backtest
+
+A separate comparison used all 62 Markdown files in one game's documentation.
+The extractor produced 4,965 paragraphs and list items. It omitted headings,
+tables and fenced code. The pinned parser split the text into 14,164 sentences.
+The original linter and the extended rules processed the same trees. The
+original three measurements and their default warnings matched on every
+sentence, including the evidence spans.
+
+| Settings | Original flagged sentences | Extended flagged sentences | Additional |
+| --- | ---: | ---: | ---: |
+| Default | 1,860 | 2,013 | 153 |
+| Technical candidate | 835 | 1,063 | 228 |
+
+The technical candidate has fewer initial warnings, so more of the new rules'
+hits are additional. Each row counts a sentence only once.
+
+Ten documents informed rule development. A single editorial pass reviewed
+all 83 additional default hits in the other 52 documents. Of these, 49 were
+worth revising, 26 were acceptable, and 8 were uncertain because the parser
+split file names or identifiers. The reviewer could see the warnings.
+These provisional labels cover only newly flagged sentences. They cannot
+establish recall or overall accuracy.
+
+| Rule | All warnings | On additional sentences | Review in the 52 documents (revise / keep / uncertain) |
+| --- | ---: | ---: | ---: |
+| `complex_fragment` | 43 | 25 | 2 / 6 / 3 |
+| `modifier_distance` | 58 | 29 | 9 / 3 / 4 |
+| `modifier_chain` | 43 | 36 | 6 / 9 / 1 |
+| `pronoun_density` | 135 | 70 | 34 / 8 / 1 |
+
+Rule counts overlap. A sentence can trigger multiple warnings and receives
+one editorial judgment. Pronoun density often exposed a change of referent.
+It also flagged clear repetition about the same object. The fragment rule
+caught instructions hidden in lists of fields, but often flagged reasonable
+checklists or a main verb that the parser tagged as a noun.
+
+### Repeat the comparison
+
+Run from a provisioned checkout with a local Git repository as input.
+The scan reads the current files, including working tree edits. Each document
+has a content hash in the scan. The Git revision alone does not capture edits.
+
+```sh
+.venv/bin/python tools/pilot_scan.py /path/to/repo evaluation/local/scan.json --include 'docs/**/*.md'
+.venv/bin/python tools/backtest.py evaluation/local/scan.json evaluation/local/default.json
+.venv/bin/python tools/backtest.py evaluation/local/scan.json evaluation/local/technical.json \
+  --config examples/technical-candidate.json
+```
+
+The comparison applies the supplied thresholds to the scan's raw metrics.
+It counts the original three rules first, then includes the four additions.
+Use `newly_flagged_ids` to find the corresponding sentences in the scan.
+To test another preset, rerun only the comparison. Changes to parsing, rule
+definitions or source text require a fresh scan.
+
+The labeled evaluation below accepts original three-rule scans and current
+seven-rule scans. It tunes the original three thresholds and holds the four
+new ones at their defaults whenever those measurements are available.
 
 ## Run another evaluation
 

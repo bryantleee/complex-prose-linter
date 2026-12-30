@@ -6,4 +6,5 @@ __pycache__/
 dist/
 .models/
 evaluation/*.json
+evaluation/local/
 !evaluation/aggregate.json

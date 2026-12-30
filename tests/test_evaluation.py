@@ -4,6 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+from prose_complexity import Config
+
 SCRIPT = Path(__file__).parents[1] / "tools" / "evaluate.py"
 spec = importlib.util.spec_from_file_location("evaluation", SCRIPT)
 evaluation = importlib.util.module_from_spec(spec)
@@ -76,3 +80,54 @@ def test_no_predictions_means_undefined_precision():
     result = evaluation.score([{"id": "x", "label": "revise"}], lambda row: [])
     assert result["precision"] is None
     assert result["recall"] == 0
+
+
+def test_tuning_uses_new_rules_when_available_and_accepts_historical_scans():
+    metrics = dict.fromkeys(Config().thresholds(), 0)
+    metrics["modifier_chain"] = 4
+    current = {"id": "a", "label": "revise", "word_count": 15, "metrics": metrics}
+    config, _ = evaluation.tune([current])
+    assert evaluation.triggered(current, config) == ["modifier_chain"]
+    original = {**current, "metrics": dict.fromkeys(evaluation.GRID, 0)}
+    old_config, _ = evaluation.tune([original])
+    assert old_config.keys() == evaluation.GRID.keys()
+    with pytest.raises(ValueError, match="inconsistent"):
+        evaluation.reference_thresholds([original, current])
+
+
+def test_backtest_counts_sentences_once_and_reapplies_thresholds(tmp_path):
+    scan = {
+        "revision": "v1",
+        "runtime_profile": "test",
+        "sentences": [
+            {
+                "id": str(i),
+                "document": "guide.md",
+                "metrics": {**dict.fromkeys(Config().thresholds(), 0), **values},
+            }
+            for i, values in enumerate(
+                [
+                    {"complex_fragment": 16, "modifier_chain": 4, "subject_predicate_gap": None},
+                    {"nested_clauses": 2, "modifier_distance": 8},
+                    {"noun_stack": 4},
+                    {"modifier_chain": 2},
+                ]
+            )
+        ],
+    }
+    path = tmp_path / "scan.json"
+    path.write_text(json.dumps(scan))
+    output = tmp_path / "report.json"
+    command = [sys.executable, str(SCRIPT.with_name("backtest.py")), str(path), str(output)]
+    subprocess.run(command, check=True)
+    result = json.loads(output.read_text())
+    assert result["original_flagged_sentences"] == 2
+    assert result["extended_flagged_sentences"] == 3
+    assert result["newly_flagged_by_document"] == {"guide.md": 1}
+    assert result["newly_flagged_ids"] == ["0"]
+    assert result["newly_flagged_by_rule"]["modifier_distance"] == 0
+    assert sum(result["newly_flagged_by_rule"].values()) == 2
+    config = tmp_path / "high.json"
+    config.write_text('{"nested_clauses": 3}')
+    subprocess.run([*command, "--config", str(config)], check=True)
+    assert json.loads(output.read_text())["newly_flagged_ids"] == ["0", "1"]

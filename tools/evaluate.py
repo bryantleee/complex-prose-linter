@@ -5,7 +5,24 @@ import itertools
 import json
 from pathlib import Path
 
-DEFAULT = {"nested_clauses": 2, "subject_predicate_gap": 7, "noun_stack": 3}
+from prose_complexity import Config
+
+GRID = {
+    "nested_clauses": (2, 3, 4),
+    "subject_predicate_gap": (7, 10, 12, 16),
+    "noun_stack": (3, 4, 5, 6),
+}
+
+
+def reference_thresholds(rows):
+    """Accept the original pilot or a full current scan, never a mixture."""
+    defaults = Config().thresholds()
+    keys = rows[0]["metrics"].keys()
+    if keys not in (GRID.keys(), defaults.keys()) or any(
+        row["metrics"].keys() != keys for row in rows
+    ):
+        raise ValueError("inconsistent or unsupported scan metrics")
+    return {key: value for key, value in defaults.items() if key in keys}
 
 
 def triggered(row, thresholds):
@@ -58,9 +75,10 @@ def score(rows, predict):
 
 
 def tune(dev):
+    defaults = reference_thresholds(dev)
     candidates = []
-    for values in itertools.product((2, 3, 4), (7, 10, 12, 16), (3, 4, 5, 6)):
-        config = dict(zip(DEFAULT, values, strict=True))
+    for values in itertools.product(*GRID.values()):
+        config = {**defaults, **dict(zip(GRID, values, strict=True))}
         stats = score(dev, lambda row, config=config: triggered(row, config))
         tp, fp, fn = (stats[k] for k in ("true_positive", "false_positive", "false_negative"))
         # F0.5 weights precision more heavily than recall, without consulting held-out labels.
@@ -111,9 +129,10 @@ def main():
         raise ValueError("both development and held-out documents are required")
     if {r["document"] for r in dev} & {r["document"] for r in held}:
         raise ValueError("document leakage between evaluation splits")
+    defaults = reference_thresholds(rows)
     config, cutoff = tune(dev)
     methods = {
-        "reference": lambda row: triggered(row, DEFAULT),
+        "reference": lambda row: triggered(row, defaults),
         "development_candidate": lambda row: triggered(row, config),
         "word_count_baseline": lambda row: ["word_count"] if row["word_count"] >= cutoff else [],
     }
@@ -121,10 +140,11 @@ def main():
         "status": labels["status"],
         "runtime_profile": scan["runtime_profile"],
         "source_revision": scan["revision"],
-        "reference_thresholds": DEFAULT,
+        "reference_thresholds": defaults,
         "candidate_thresholds": config,
         "baseline_word_count_threshold": cutoff,
-        "selection": "Maximize development F0.5, then fewer flagged sentences, then "
+        "selection": "Tune clause depth, subject gap and noun stack only. "
+        "Maximize development F0.5, then fewer flagged sentences, then "
         "lexicographic thresholds. Match baseline warning-sentence count "
         "on development only, choosing the higher cutoff on ties.",
         "results": {

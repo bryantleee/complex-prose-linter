@@ -66,7 +66,15 @@ def test_handoff_exact_evidence_and_counts():
     result = analyze(text, parser=Fixed(sentence))["sentences"][0]
     assert result["span"] == [0, 60]
     assert result["word_count"] == 10
-    assert result["metrics"] == {"nested_clauses": 2, "subject_predicate_gap": 7, "noun_stack": 0}
+    assert result["metrics"] == {
+        "nested_clauses": 2,
+        "subject_predicate_gap": 7,
+        "noun_stack": 0,
+        "complex_fragment": 0,
+        "modifier_distance": 0,
+        "modifier_chain": 0,
+        "pronoun_density": 2,
+    }
     assert [(w["rule"], w["span"], w["value"]) for w in result["warnings"]] == [
         ("subject_predicate_gap", [4, 59], 7),
         ("nested_clauses", [12, 52], 2),
@@ -273,6 +281,11 @@ def test_empty_and_whitespace():
         {"noun_stack": 1},
         {"nested_clauses": True},
         {"subject_predicate_gap": -1},
+        {"complex_fragment": False},
+        {"complex_fragment": 0},
+        {"modifier_distance": 0},
+        {"modifier_chain": 1},
+        {"pronoun_density": 1},
         {"bad": 1},
         [],
         {"nested_clauses": 2.0},
@@ -372,3 +385,125 @@ def test_finite_cop_and_passive_aux_are_counted_in_subordinate_clauses():
         [2, 4, 7],
     )
     assert measure(s)["nested_clauses"].value == 2
+
+
+def test_interrupted_fragment_and_modifier_gap_have_distinct_spans():
+    text = "A price, in whole units of currency, that no other product has."
+    s = tree(
+        text,
+        [2, 0, 6, 6, 6, 2, 8, 6, 14, 14, 13, 13, 14, 2, 2],
+        "det root punct case amod nmod case nmod punct obj det amod nsubj acl:relcl punct".split(),
+        "DET NOUN PUNCT ADP ADJ NOUN ADP NOUN PUNCT PRON DET ADJ NOUN VERB PUNCT".split(),
+        [14],
+    )
+    row = analyze(text, parser=Fixed(s))["sentences"][0]
+    assert row["metrics"]["modifier_chain"] == 3
+    assert [(w["rule"], w["value"], text[slice(*w["span"])]) for w in row["warnings"]] == [
+        ("complex_fragment", 12, text[:-1]),
+        ("modifier_distance", 5, text[2:-1]),
+    ]
+    override = {"complex_fragment": 13, "modifier_distance": 6, "modifier_chain": 3}
+    row = analyze(text, override, parser=Fixed(s))["sentences"][0]
+    assert [w["rule"] for w in row["warnings"]] == ["modifier_chain"]
+    assert row["metrics"]["complex_fragment"] == 12
+
+
+def test_clause_gap_ends_at_first_word_even_with_a_late_predicate():
+    text = "The guide, which the whole review team approved, arrived."
+    s = tree(
+        text,
+        [2, 11, 9, 9, 8, 8, 8, 9, 2, 9, 0, 11],
+        "det nsubj punct obj det amod compound nsubj acl:relcl punct root punct".split(),
+        "DET NOUN PUNCT PRON DET ADJ NOUN NOUN VERB PUNCT VERB PUNCT".split(),
+        [9, 11],
+    )
+    assert measure(s)["modifier_distance"] is None
+    assert measure(s)["complex_fragment"] is None
+
+
+def test_copular_definition_is_not_a_fragment():
+    text = "This is a form, in the kit, that nobody else can use."
+    s = tree(
+        text,
+        [4, 4, 4, 0, 8, 8, 8, 4, 14, 14, 14, 11, 14, 4, 4],
+        "nsubj cop det root punct case det nmod punct obj nsubj advmod aux acl:relcl punct".split(),
+        "PRON AUX DET NOUN PUNCT ADP DET NOUN PUNCT PRON PRON ADV AUX VERB PUNCT".split(),
+        [2, 13],
+    )
+    assert measure(s)["complex_fragment"] is None
+    assert measure(s)["modifier_distance"].value == 3
+
+
+def test_simple_label_and_unmarked_independent_clause_do_not_count():
+    text = "Size, in meters."
+    s = tree(
+        text,
+        [0, 4, 4, 1, 1],
+        "root punct case nmod punct".split(),
+        "NOUN PUNCT ADP NOUN PUNCT".split(),
+    )
+    assert measure(s)["complex_fragment"] is None
+    text = "Size, in meters, that is adjustable."
+    s = tree(
+        text,
+        [0, 4, 4, 1, 8, 8, 8, 1, 1],
+        "root punct case nmod punct nsubj cop parataxis punct".split(),
+        "NOUN PUNCT ADP NOUN PUNCT PRON AUX ADJ PUNCT".split(),
+        [7],
+    )
+    assert measure(s)["complex_fragment"] is None
+    assert measure(s)["modifier_distance"] is None
+
+
+def test_modifier_chain_counts_connected_postmodifiers_only():
+    text = "Maps of towns on rivers near roads with bridges cover miles of coast."
+    s = tree(
+        text,
+        [10, 3, 1, 5, 3, 7, 5, 9, 7, 0, 10, 13, 11, 10],
+        "nsubj case nmod case nmod case nmod case nmod root obj case nmod punct".split(),
+        "NOUN ADP NOUN ADP NOUN ADP NOUN ADP NOUN VERB NOUN ADP NOUN PUNCT".split(),
+        [10],
+    )
+    evidence = measure(s)["modifier_chain"]
+    assert evidence.value == 4
+    assert text[slice(*evidence.span)] == "Maps of towns on rivers near roads with bridges"
+
+
+def test_lists_and_possessives_do_not_form_a_chain():
+    s = tree(
+        "Their cats and dogs with collars.",
+        [2, 0, 4, 2, 6, 4, 2],
+        "nmod:poss root cc conj case nmod punct".split(),
+        "PRON NOUN CCONJ NOUN ADP NOUN PUNCT".split(),
+    )
+    assert measure(s)["modifier_chain"] is None
+
+
+@pytest.mark.parametrize("padding, count", [(14, 2), (15, 0)])
+def test_pronoun_window_ignores_punctuation_and_excludes_expletives(padding, count):
+    text = "It, " + "then " * padding + "it it."
+    # The last pronoun is an expletive. Only the first two can form a repetition.
+    s = tree(
+        text,
+        [0, 1] + [1] * (padding + 3),
+        ["root", "punct"] + ["advmod"] * padding + ["obj", "expl", "punct"],
+        ["PRON", "PUNCT"] + ["ADV"] * padding + ["PRON", "PRON", "PUNCT"],
+    )
+    result = analyze(text, {"pronoun_density": 2}, parser=Fixed(s))["sentences"][0]
+    assert result["metrics"]["pronoun_density"] == count
+    if count:
+        assert result["warnings"][0]["span"] == [0, len(text) - 4]
+    else:
+        assert not result["warnings"]
+
+
+def test_pronoun_density_requires_repetition():
+    text = "It helps them."
+    s = tree(
+        text,
+        [2, 0, 2, 2],
+        ["nsubj", "root", "obj", "punct"],
+        ["PRON", "VERB", "PRON", "PUNCT"],
+        [2],
+    )
+    assert measure(s)["pronoun_density"] is None
