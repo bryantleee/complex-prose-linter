@@ -127,6 +127,35 @@ def test_interrupted_fields_and_clear_instructions():
         ("A price, in whole units of currency, that no other product has.", {"complex_fragment"}),
         ("It opens it when it sees it and closes it again.", {"pronoun_density"}),
         ("Choose a unique value in points of armor.", set()),
+        ("Choose the one the user selected.", set()),
+        (
+            "Rewrites a program written in today's language in the older one the machine speaks: "
+            "blocks, loops, functions, lists, sets, maps, records, exceptions, nested functions, "
+            "optional arguments and the small operators that came with them.",
+            {"unmarked_clause"},
+        ),
+        ("Converts new documents to a format the reader supports.", set()),
+        ("Name the object `$fn` in the report.", set()),
+        (
+            "The service handles these formats: text, binary, compressed text, images, video, "
+            "packaged applications, scripts, machine code, office documents, logs, databases, "
+            "slide decks, spreadsheets, portable document files, fonts, symbols, tables, graphs, "
+            "photo collections, animation, sound, and other files.",
+            set(),
+        ),
     ]:
         (row,) = analyze(text, parser=parser)["sentences"]
         assert {w["rule"] for w in row["warnings"]} == expected
+
+    # Adapted from a return-value comment. The original seven measurements
+    # all fall below threshold, even though two clauses run together.
+    text = (
+        "Returns the document anew in memory, its size in bytes, or NULL when there is "
+        "something in it this does not know, nothing to say differently, no space or no "
+        "end to it: the status is one for want of space and two when it would take too long."
+    )
+    (row,) = analyze(text, parser=parser)["sentences"]
+    assert [(w["rule"], w["value"], text[slice(*w["span"])]) for w in row["warnings"]] == [
+        ("long_sentence", 50, text[:-1]),
+        ("unmarked_clause", 5, "it this does not know"),
+    ]

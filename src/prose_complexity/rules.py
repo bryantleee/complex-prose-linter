@@ -13,12 +13,18 @@ RULE_MINIMUMS = {
     "modifier_distance": 1,
     "modifier_chain": 2,
     "pronoun_density": 2,
+    "unmarked_clause": 3,
+    "long_sentence": 1,
 }
 RULE_IDS = tuple(RULE_MINIMUMS)
 SUBORDINATE = frozenset({"acl", "advcl", "ccomp", "csubj", "xcomp"})
 NOUNS = frozenset({"NOUN", "PROPN"})
 RELATIVES = frozenset({"that", "which", "who", "whom", "whose", "where"})
 PRONOUNS = frozenset("it its they them their this that these those one ones what which".split())
+REFERENCES = frozenset(
+    "one ones other others thing things something everything anything nothing "
+    "it them this that these those".split()
+)
 WINDOW = 16
 
 
@@ -152,6 +158,61 @@ def subtree(word: Word, children: dict[int, list[Word]]) -> list[Word]:
     return members or [word]
 
 
+def unmarked_clause(
+    sentence: Sentence, children: dict[int, list[Word]], predicates: set[int]
+) -> Evidence | None:
+    """Find a generic reference immediately followed by a new subject and predicate."""
+    candidates = []
+    for verb in sentence.words:
+        if verb.id not in predicates:
+            continue
+        subjects = [
+            w for w in children[verb.id] if w.deprel in {"nsubj", "nsubj:pass"} and w.id < verb.id
+        ]
+        if not subjects:
+            continue
+        # A short relative like "the one we chose" is usually clear.
+        relative = verb.deprel in {"acl", "acl:relcl", "advcl:relcl"} and len(predicates) >= 3
+        if len(subjects) == 1 and not relative and verb.deprel != "parataxis":
+            continue
+        first = min(subtree(subjects[-1], children), key=lambda w: w.id)
+        if first.id < 2 or first.text.casefold() in RELATIVES:
+            continue
+        previous = sentence.words[first.id - 2]
+        if (
+            previous.token == first.token
+            or previous.text.casefold() not in REFERENCES
+            or previous.upos not in {"NOUN", "PRON"}
+        ):
+            continue
+        if len(subjects) > 1:
+            # The parser sometimes gives the same predicate both subjects.
+            # Require an article starting a fresh noun phrase after the earlier one.
+            if first.text.casefold() not in {"a", "an", "the"} or previous not in subtree(
+                subjects[-2], children
+            ):
+                continue
+        else:
+            if relative and verb.head != previous.id:
+                continue
+            if any(w.id < first.id for w in subtree(verb, children)):
+                continue
+        width = sum(counted(w) for w in sentence.words[previous.id - 1 : verb.id])
+        candidates.append(Evidence(width, cover(sentence, [previous, verb])))
+    return best(candidates)
+
+
+def long_sentence(sentence: Sentence, predicates: set[int]) -> Evidence | None:
+    """Limit length warnings to sentences with multiple clauses and punctuation breaks."""
+    if len(predicates) < 3:
+        return None
+    separators = [w.text for w in sentence.words if w.text in {",", ":", ";"}]
+    if len(separators) < 4 or not (":" in separators or ";" in separators):
+        return None
+    content = [w for w in sentence.words if counted(w)]
+    return Evidence(len(content), cover(sentence, content))
+
+
 def measure(sentence: Sentence) -> dict[str, Evidence | None]:
     words = sentence.words
     children: dict[int, list[Word]] = {i: [] for i in range(len(words) + 1)}
@@ -185,7 +246,10 @@ def measure(sentence: Sentence) -> dict[str, Evidence | None]:
         value = sum(counted(w) for w in words[subject.id : root.id - 1])
         gap = Evidence(value, cover(sentence, [subject, root]))
 
-    neighbors: dict[int, set[int]] = {w.id: set() for w in words if w.upos == "NOUN"}
+    # The parser can split a backtick-delimited identifier into multiple nouns.
+    neighbors: dict[int, set[int]] = {
+        w.id: set() for w in words if w.upos == "NOUN" and "`" not in w.text
+    }
     for word in words:
         if word.id in neighbors and word.head in neighbors and word.deprel == "compound":
             neighbors[word.id].add(word.head)
@@ -207,6 +271,9 @@ def measure(sentence: Sentence) -> dict[str, Evidence | None]:
         if len(ids) >= 2 and ids == list(range(ids[0], ids[-1] + 1)):
             compounds.append(Evidence(len(ids), cover(sentence, [words[i - 1] for i in ids])))
     starts, distance = noun_clauses(sentence, children, finite)
+    predicates = {
+        w.id for w in words if w.id in finite and w.deprel.split(":")[0] not in {"aux", "cop"}
+    }
     return {
         "nested_clauses": best(nested),
         "subject_predicate_gap": gap,
@@ -215,6 +282,8 @@ def measure(sentence: Sentence) -> dict[str, Evidence | None]:
         "modifier_distance": distance,
         "modifier_chain": modifier_chain(sentence),
         "pronoun_density": pronoun_density(sentence),
+        "unmarked_clause": unmarked_clause(sentence, children, predicates),
+        "long_sentence": long_sentence(sentence, predicates),
     }
 
 
@@ -248,5 +317,13 @@ def message(rule: str, value: int) -> str:
         "pronoun_density": (
             f"{value} pronouns occur within {WINDOW} words. "
             "If the reference changes, repeat the noun."
+        ),
+        "unmarked_clause": (
+            "A new subject follows a pronoun or a general noun. "
+            "Consider naming the object or starting a new sentence."
+        ),
+        "long_sentence": (
+            f"This {value}-word sentence has several clauses. "
+            "Consider splitting it at a colon or semicolon."
         ),
     }[rule]

@@ -16,6 +16,8 @@ class Config:
     modifier_distance: int = 4
     modifier_chain: int = 4
     pronoun_density: int = 5
+    unmarked_clause: int = 4
+    long_sentence: int = 35
 
     def __post_init__(self) -> None:
         for key, value in asdict(self).items():

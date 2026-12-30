@@ -97,7 +97,59 @@ It also flagged clear repetition about the same object. The fragment rule
 caught instructions hidden in lists of fields, but often flagged reasonable
 checklists or a main verb that the parser tagged as a noun.
 
-### Repeat the comparison
+## Clause boundaries and long sentences
+
+This comparison uses the seven rules at `746afee` as the baseline. Both
+versions processed the same dependency trees. The 62-document Markdown
+snapshot above was parsed again from its saved paragraphs and list items.
+The baseline reproduced all 14,164 sentence spans, word counts, measurements,
+and warnings. The comment scan covered 2,331 comments from 88 C source and
+header files in one project, excluding generated code.
+
+| Text | Settings | Sentences | Previously flagged | Now flagged | Newly flagged |
+| --- | --- | ---: | ---: | ---: | ---: |
+| C comments | Default | 2,921 | 401 | 423 | 22 |
+| C comments | Technical candidate | 2,921 | 204 | 235 | 31 |
+| Markdown | Default | 14,164 | 2,013 | 2,348 | 335 |
+| Markdown | Technical candidate | 14,164 | 1,063 | 1,549 | 486 |
+
+The default rules flagged both the 37-word opening and the 54-word
+return-value sentence that motivated this change. Each triggered both new
+rules. The backtick filter removed one spurious noun compound in the same
+comment. Another warning remained on that sentence. Neither corpus lost
+any previously flagged sentences under either preset.
+
+| Default rule | C warnings | On new C sentences | Markdown warnings | On new Markdown sentences |
+| --- | ---: | ---: | ---: | ---: |
+| `unmarked_clause` | 12 | 10 | 53 | 35 |
+| `long_sentence` | 31 | 14 | 602 | 306 |
+
+The two rules overlap on two new C sentences and six new Markdown sentences.
+Simply warning at 35 words would have added 30 C and 650 Markdown sentences
+over the baseline. The new rules also caught seven shorter C sentences and
+27 shorter Markdown sentences.
+
+### Editorial review
+
+A single editorial pass judged whether each sentence was worth revising.
+The comment that prompted the rules is included. Some documents informed
+the design, and the review was neither independent nor a held-out test.
+
+| Reviewed group | Revise | Keep | Uncertain |
+| --- | ---: | ---: | ---: |
+| All 22 additional C sentences | 19 | 3 | 0 |
+| Sample of 40 additional Markdown sentences | 29 | 6 | 5 |
+| Sample of 20 Markdown sentences at least 35 words long with no warning | 13 | 3 | 4 |
+
+Each Markdown sample took the lowest SHA-256 values of
+`prose-v2:<sentence-id>` in its group. Uncertain cases included sentence
+breaks inside class names. A short reference can be clear in context, and
+some long lists are useful as written. The unflagged sample shows the
+tradeoff in restricting length warnings. These results measure warning
+volume and illustrate misses. They do not establish overall precision,
+recall or an advantage over a length cutoff.
+
+## Repeat the comparison
 
 Run from a provisioned checkout with a local Git repository as input.
 The scan reads the current files, including working tree edits. Each document
@@ -110,15 +162,30 @@ has a content hash in the scan. The Git revision alone does not capture edits.
   --config examples/technical-candidate.json
 ```
 
-The comparison applies the supplied thresholds to the scan's raw metrics.
-It counts the original three rules first, then includes the four additions.
-Use `newly_flagged_ids` to find the corresponding sentences in the scan.
+By default the comparison applies the supplied thresholds to the original
+three metrics and then to all metrics in the same scan. To compare two
+versions, save a scan from the earlier version and run the same extraction
+on the same repository with the current version. For a C source tree,
+these commands assume an earlier scan in `evaluation/local/before.json`.
+
+```sh
+.venv/bin/python tools/comment_scan.py /path/to/repo evaluation/local/after.json \
+  --include 'portal/**/*.c' --include 'portal/**/*.h' --exclude '**/generated/*'
+.venv/bin/python tools/backtest.py evaluation/local/after.json evaluation/local/changes.json \
+  --baseline evaluation/local/before.json
+```
+
+Paired scans must have the same revision, runtime profile, sentence IDs,
+documents, contexts, text, spans and word counts. Both sides use the same
+configured thresholds for shared rules. Use `newly_flagged_ids` and
+`no_longer_flagged_ids` to review changes. Individual warning counts can
+change on sentences that remain flagged.
 To test another preset, rerun only the comparison. Changes to parsing, rule
 definitions or source text require a fresh scan.
 
-The labeled evaluation below accepts original three-rule scans and current
-seven-rule scans. It tunes the original three thresholds and holds the four
-new ones at their defaults whenever those measurements are available.
+The labeled evaluation below accepts complete three-, seven- or nine-rule
+scans. It tunes the original three thresholds and holds the others at their
+defaults whenever those measurements are available.
 
 ## Run another evaluation
 
@@ -149,6 +216,7 @@ rates, false positives, and misses. It never sends text anywhere.
 
 For comments, `tools/comment_scan.py REPO OUTPUT --include '**/*.java' --sample 200`
 creates a deterministic exploratory sample. It skips Java strings and text
-blocks and renders common Javadoc tags. It does not implement Java Unicode-escape
-preprocessing. Both extractors report containing source block lines; lint spans
-refer to extracted text, never the original Markdown or Java source.
+blocks and renders common Javadoc tags. The same extractor can read ordinary
+C block and line comments with explicit globs. It does not implement Java
+Unicode-escape preprocessing or C preprocessing. Both extractors report
+containing source block lines. Lint spans refer to the extracted text.

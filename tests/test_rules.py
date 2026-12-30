@@ -74,6 +74,8 @@ def test_handoff_exact_evidence_and_counts():
         "modifier_distance": 0,
         "modifier_chain": 0,
         "pronoun_density": 2,
+        "unmarked_clause": 0,
+        "long_sentence": 0,
     }
     assert [(w["rule"], w["span"], w["value"]) for w in result["warnings"]] == [
         ("subject_predicate_gap", [4, 59], 7),
@@ -286,6 +288,8 @@ def test_empty_and_whitespace():
         {"modifier_distance": 0},
         {"modifier_chain": 1},
         {"pronoun_density": 1},
+        {"unmarked_clause": 2},
+        {"long_sentence": 0},
         {"bad": 1},
         [],
         {"nested_clauses": 2.0},
@@ -507,3 +511,94 @@ def test_pronoun_density_requires_repetition():
         [2],
     )
     assert measure(s)["pronoun_density"] is None
+
+
+def test_unmarked_clause_with_article_and_separate_predicate():
+    text = "Use the older one the client reads."
+    s = tree(
+        text,
+        [0, 4, 4, 1, 6, 7, 1, 1],
+        "root det amod obj det nsubj parataxis punct".split(),
+        "VERB DET ADJ NOUN DET NOUN VERB PUNCT".split(),
+        [7],
+    )
+    row = analyze(text, parser=Fixed(s))["sentences"][0]
+    assert row["metrics"]["unmarked_clause"] == 4
+    (warning,) = row["warnings"]
+    assert text[slice(*warning["span"])] == "one the client reads"
+    stricter = analyze(text, {"unmarked_clause": 5}, parser=Fixed(s))["sentences"][0]
+    assert stricter["warnings"] == []
+    assert stricter["metrics"] == row["metrics"]
+    # When attached as an ordinary short relative, this is below the complexity guard.
+    attached = replace(s.words[6], deprel="acl:relcl", head=4)
+    assert (
+        measure(replace(s, words=(*s.words[:6], attached, s.words[7])))["unmarked_clause"] is None
+    )
+
+
+def test_unmarked_relative_needs_a_generic_head_and_immediate_subject():
+    text = "Keep the one the printer reads when it starts."
+    s = tree(
+        text,
+        [0, 3, 1, 5, 6, 3, 9, 9, 6, 1],
+        "root det obj det nsubj acl:relcl mark nsubj advcl punct".split(),
+        "VERB DET NOUN DET NOUN VERB SCONJ PRON VERB PUNCT".split(),
+        [1, 6, 9],
+    )
+    result = measure(s)["unmarked_clause"]
+    assert text[slice(*result.span)] == "one the printer reads"
+    explicit = replace(s.words[2], text="file")
+    assert (
+        measure(replace(s, words=(*s.words[:2], explicit, *s.words[3:])))["unmarked_clause"] is None
+    )
+    marked = tree(
+        "Keep the one that the printer reads when it starts.",
+        [0, 3, 1, 7, 6, 7, 3, 10, 10, 7, 1],
+        "root det obj obj det nsubj acl:relcl mark nsubj advcl punct".split(),
+        "VERB DET NOUN PRON DET NOUN VERB SCONJ PRON VERB PUNCT".split(),
+        [1, 7, 10],
+    )
+    assert measure(marked)["unmarked_clause"] is None
+
+
+def test_long_sentence_requires_separators_and_distinct_predicates():
+    text = "We know: A, B, C, and D are ready when we arrive."
+    s = tree(
+        text,
+        [2, 0, 13, 13, 6, 4, 8, 4, 11, 11, 4, 13, 2, 16, 16, 13, 2],
+        (
+            "nsubj root punct nsubj punct conj punct conj punct cc conj cop "
+            "parataxis mark nsubj advcl punct"
+        ).split(),
+        (
+            "PRON VERB PUNCT NOUN PUNCT NOUN PUNCT NOUN PUNCT CCONJ NOUN AUX "
+            "ADJ SCONJ PRON VERB PUNCT"
+        ).split(),
+        [2, 12, 16],
+    )
+    row = analyze(text, {"long_sentence": 12}, parser=Fixed(s))["sentences"][0]
+    assert row["metrics"]["long_sentence"] == row["word_count"] == 12
+    warning = next(w for w in row["warnings"] if w["rule"] == "long_sentence")
+    assert text[slice(*warning["span"])] == text[:-1]
+    assert not any(
+        w["rule"] == "long_sentence"
+        for w in analyze(text, parser=Fixed(s))["sentences"][0]["warnings"]
+    )
+    # The finite copula and its predicate count only once.
+    fewer = replace(s.words[15], feats=())
+    assert measure(replace(s, words=(*s.words[:15], fewer, s.words[16])))["long_sentence"] is None
+    comma = replace(s.words[2], text=",")
+    assert measure(replace(s, words=(*s.words[:2], comma, *s.words[3:])))["long_sentence"] is None
+
+
+def test_backtick_fragments_do_not_turn_one_identifier_into_a_noun_stack():
+    text = "object `$fn`"
+    s = Sentence(
+        (Token(0, 6), Token(7, 9), Token(9, 12)),
+        (
+            Word(1, "object", "NOUN", 3, "compound", 0),
+            Word(2, "`$", "NOUN", 3, "compound", 1),
+            Word(3, "fn`", "NOUN", 0, "root", 2),
+        ),
+    )
+    assert analyze(text, parser=Fixed(s))["sentences"][0]["metrics"]["noun_stack"] == 0

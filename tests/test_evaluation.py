@@ -91,6 +91,11 @@ def test_tuning_uses_new_rules_when_available_and_accepts_historical_scans():
     original = {**current, "metrics": dict.fromkeys(evaluation.GRID, 0)}
     old_config, _ = evaluation.tune([original])
     assert old_config.keys() == evaluation.GRID.keys()
+    seven = {k: v for k, v in metrics.items() if k not in {"unmarked_clause", "long_sentence"}}
+    previous = {**current, "metrics": seven}
+    assert evaluation.reference_thresholds([previous]).keys() == seven.keys()
+    with pytest.raises(ValueError, match="inconsistent"):
+        evaluation.reference_thresholds([previous, current])
     with pytest.raises(ValueError, match="inconsistent"):
         evaluation.reference_thresholds([original, current])
 
@@ -131,3 +136,52 @@ def test_backtest_counts_sentences_once_and_reapplies_thresholds(tmp_path):
     config.write_text('{"nested_clauses": 3}')
     subprocess.run([*command, "--config", str(config)], check=True)
     assert json.loads(output.read_text())["newly_flagged_ids"] == ["0", "1"]
+
+
+def test_paired_scan_replays_thresholds_and_reports_removals(tmp_path):
+    settings = Config().thresholds()
+    prior = settings.keys() - {"unmarked_clause", "long_sentence"}
+    row = {"document": "a.h", "text": "Go.", "span": [0, 3], "context": "Go.", "word_count": 1}
+    data = {"revision": "rev", "runtime_profile": "test"}
+    old = [
+        {**row, "id": name, "metrics": {**dict.fromkeys(prior, 0), "noun_stack": count}}
+        for name, count in [("a", 3), ("b", 0)]
+    ]
+    new = [
+        {**row, "id": name, "metrics": {**dict.fromkeys(settings, 0), "unmarked_clause": count}}
+        for name, count in [("b", 4), ("a", 0)]
+    ]
+    baseline = tmp_path / "before.json"
+    scan = tmp_path / "after.json"
+    output = tmp_path / "result.json"
+    baseline.write_text(json.dumps({**data, "sentences": old}))
+    scan.write_text(json.dumps({**data, "sentences": new}))
+    command = [
+        sys.executable,
+        str(SCRIPT.with_name("backtest.py")),
+        str(scan),
+        str(output),
+        "--baseline",
+        str(baseline),
+    ]
+    subprocess.run(command, check=True)
+    result = json.loads(output.read_text())
+    assert result["original_flagged_sentences"] == result["extended_flagged_sentences"] == 1
+    assert result["newly_flagged_ids"] == ["b"]
+    assert result["no_longer_flagged_ids"] == ["a"]
+    assert result["original_warnings_by_rule"]["noun_stack"] == 1
+    config = tmp_path / "config.json"
+    config.write_text('{"noun_stack":4,"unmarked_clause":5}')
+    subprocess.run([*command, "--config", str(config)], check=True)
+    result = json.loads(output.read_text())
+    assert result["original_flagged_sentences"] == result["extended_flagged_sentences"] == 0
+
+    for change in (
+        {"revision": "new"},
+        {"runtime_profile": "new"},
+        {"sentences": [old[0], old[0]]},
+        {"sentences": [old[0], {**old[1], "context": "Changed."}]},
+    ):
+        baseline.write_text(json.dumps({**data, "sentences": old, **change}))
+        proc = subprocess.run(command, capture_output=True, check=False)
+        assert proc.returncode == 2 and b"baseline" in proc.stderr

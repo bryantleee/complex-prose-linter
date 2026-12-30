@@ -5,8 +5,10 @@ that can make a sentence harder to follow, with exact evidence spans and raw
 measurements. Warnings are suggestions for an editor, not a writing-quality score.
 
 The linter measures clause nesting, subject–predicate gaps, compound nouns,
-complex fragments, distant modifiers, modifier chains, and pronoun density.
-It reports word count separately. These measurements can suggest where to
+complex fragments, distant modifiers, modifier chains, pronoun density,
+and clauses with unclear boundaries. It reports word count separately
+and checks long sentences for several clauses and punctuation breaks.
+These measurements can suggest where to
 reread a sentence. They cannot establish what a pronoun refers to or whether
 a sentence is correct.
 
@@ -74,6 +76,8 @@ if other code needs different Torch settings.
 | `modifier_distance` | 4 | Words between a noun and the start of an attached clause such as “which …” |
 | `modifier_chain` | 4 | Connected modifiers that follow the nouns in one phrase |
 | `pronoun_density` | 5 | Selected pronouns in up to 16 words, with at least one repeated form |
+| `unmarked_clause` | 4 | Words from a pronoun or general noun through a following predicate when a new subject starts without a clear break |
+| `long_sentence` | 35 | Words in a sentence with at least three finite predicates and four separators, including a colon or semicolon |
 
 Consider this entry in a list of instructions.
 
@@ -121,15 +125,17 @@ parser also misreads `The rollout that the team that owns billing approved faile
 the hand-verified tree triggers two warnings, while this pinned parser triggers none.
 
 The optional technical candidate sets the first three thresholds to 3, 7, and 4.
-Both presets use the same defaults for the four newer rules. In a separate
-[Markdown backtest](docs/evaluation.md#markdown-backtest), those rules surfaced
-153 additional sentences. Checklists and repeated references to one object
-can trigger false positives. Review each warning in context.
+Both presets use the same defaults for the other six rules. In a
+[backtest against the previous seven rules](docs/evaluation.md#clause-boundaries-and-long-sentences),
+the two latest rules surfaced 22 additional sentences in C comments and 335
+in Markdown. Clear lists and short references can trigger false positives.
+The linter can also miss confusing wording in a simple sentence.
 
-Pilot tools extract Markdown paragraphs and list items, or Java comments, for
-review. They record source block lines separately from extracted-text offsets.
-They do **not** provide native Markdown or comment linting with exact source
-mappings. Native support is a follow-up after extraction and rule quality improve.
+Pilot tools extract Markdown paragraphs and list items, Java comments, and
+simple C-style comments for review. They record source block lines separately
+from extracted-text offsets. To [scan C comments](docs/evaluation.md#repeat-the-comparison),
+pass the source paths to `tools/comment_scan.py` with `--include`. The main
+CLI always treats its input as plain text.
 
 ## License
 

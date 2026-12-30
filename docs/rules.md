@@ -35,7 +35,10 @@ endpoints. The raw measurement is null when eligibility fails, and can be zero.
 Make an undirected graph of `NOUN` words joined by exact `compound` edges. Each
 maximal component qualifies only if all its word IDs are consecutive and it has
 at least two nouns. Proper nouns, coordinated lists, and `compound` subtypes do
-not qualify. A nonconsecutive component is not split into smaller runs. The raw
+not qualify. Exclude words containing a backtick before building the graph.
+The parser can otherwise split one code identifier into several nouns.
+This is a narrow filter and does not recognize Markdown spans in general.
+A nonconsecutive component is not split into smaller runs. The raw
 metric reports the largest qualifying component, even below threshold; zero
 means none exists.
 
@@ -93,7 +96,53 @@ count, and the evidence runs from the first matching pronoun to the last.
 The minimum threshold is 2. A threshold above 16 suppresses this warning.
 The rule cannot tell whether the pronouns refer to different things.
 
-All four measurements return zero when there is no qualifying structure.
+## Unmarked clauses
+
+In “the older one the client reads,” a general noun is followed immediately
+by the subject of a new clause. A reader may need to go back to identify
+what “one” stands for. The warning suggests repeating the specific noun.
+
+The reference must be a `NOUN` or `PRON` with one of these forms, ignoring case.
+
+- `one`, `ones`, `other`, `others`, `thing`, `things`
+- `something`, `everything`, `anything`, `nothing`
+- `it`, `them`, `this`, `that`, `these`, `those`
+
+The next word must start the subtree of a direct `nsubj` or `nsubj:pass`
+before a finite predicate. Skip punctuation when finding that start, then
+check the immediately preceding word. An intervening comma breaks the match.
+The two words must use distinct surface tokens. The subject cannot start with
+a relative marker from the modifier rule.
+
+Three parser attachments qualify.
+
+- The clause is `parataxis` and begins with its subject.
+- An `acl`, `acl:relcl` or `advcl:relcl` attaches to the reference and begins
+  with its subject. Require at least three finite predicates in the sentence
+  so a short relative such as “choose the one we saved” usually passes.
+- The parser gives a predicate multiple preceding subjects. The last one
+  must start with an article (`a`, `an`, `the`) immediately after a reference
+  in the preceding subject's subtree.
+
+The first two cases require a single preceding subject. Count words from
+the reference through the predicate, including both. Evidence covers that
+range. The minimum threshold is 3 and the default is 4.
+
+## Long sentences
+
+Count the sentence's words only when it contains at least three finite
+predicates and at least four commas, colons or semicolons in total. At least
+one separator must be a colon or semicolon. This limits warnings on long
+inventories with a single main verb. A sentence that meets the default
+threshold of 35 words can often be split at one of those breaks.
+
+Evidence runs from the first through the last counted word. The minimum
+threshold is 1. The separate `word_count` field always gives the full count.
+Both new rules count finite predicates as defined above, excluding words
+attached as auxiliaries or copulas so a verb group counts once.
+
+Except for the nullable subject gap, measurements return zero when there is
+no qualifying structure.
 
 ## Selection and offsets
 

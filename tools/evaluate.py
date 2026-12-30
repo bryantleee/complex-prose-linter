@@ -15,10 +15,11 @@ GRID = {
 
 
 def reference_thresholds(rows):
-    """Accept the original pilot or a full current scan, never a mixture."""
+    """Accept complete three-, seven- or nine-rule scans, never a mixture."""
     defaults = Config().thresholds()
+    seven = defaults.keys() - {"unmarked_clause", "long_sentence"}
     keys = rows[0]["metrics"].keys()
-    if keys not in (GRID.keys(), defaults.keys()) or any(
+    if keys not in (GRID.keys(), seven, defaults.keys()) or any(
         row["metrics"].keys() != keys for row in rows
     ):
         raise ValueError("inconsistent or unsupported scan metrics")

@@ -1,4 +1,4 @@
-"""Review corpus extraction for Java comments; original files are never modified.
+"""Extract Java comments or simple C-style comments for review.
 
 Skip strings, chars, and text blocks; render common Javadoc inline tags as text.
 Report original comment line ranges and extracted-text spans separately. This
@@ -71,17 +71,21 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("repository", type=Path)
     cli.add_argument("output", type=Path)
-    cli.add_argument("--include", action="append", default=[], help="Relative Java path or glob")
+    cli.add_argument(
+        "--include", action="append", default=[], help="Relative path or glob (default **/*.java)"
+    )
+    cli.add_argument("--exclude", action="append", default=[], help="Relative path or glob to skip")
     cli.add_argument(
         "--sample", type=int, default=0, help="Deterministic comment sample; 0 means all"
     )
     args = cli.parse_args()
+    excluded = {path for pattern in args.exclude for path in args.repository.glob(pattern)}
     paths = sorted(
         {
             path
             for pattern in (args.include or ["**/*.java"])
             for path in args.repository.glob(pattern)
-            if path.is_file()
+            if path.is_file() and path not in excluded
         }
     )
     candidates = []
@@ -127,6 +131,7 @@ def main():
         "sentences": records,
         "selection": {
             "include": args.include,
+            "exclude": args.exclude,
             "sample": args.sample,
             "ordering": "SHA-256 of relative path and source start line",
         },
