@@ -1,6 +1,6 @@
 # Complex Prose Linter
 
-A local English prose linter by Bryant Lee. It highlights grammatical structures
+A local English prose linter that highlights grammatical structures
 that can make a sentence harder to follow, with exact evidence spans and raw
 measurements. Warnings are suggestions for an editor, not a writing-quality score.
 
