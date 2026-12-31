@@ -36,6 +36,18 @@ def test_observed_parser_trees():
     assert serialize(analyze(text, parser=parser)) == (FIXTURES / "parser-output.json").read_text()
 
 
+def test_saved_parser_trees_reproduce_saved_output():
+    # Checks the rules and serialization byte for byte without parser assets.
+    text = (FIXTURES / "parser-input.txt").read_bytes().decode("utf-8")
+    saved = json.loads((FIXTURES / "parser-trees.json").read_bytes())
+    for sentence in saved["sentences"]:
+        sentence["tokens"] = [[token["start"], token["end"]] for token in sentence["tokens"]]
+    parser = FixtureParser({"text": text, **saved})
+    parser.runtime_profile = saved["runtime_profile"]
+    output = serialize(analyze(text, parser=parser)).encode("utf-8")
+    assert output == (FIXTURES / "parser-output.json").read_bytes()
+
+
 @pytest.mark.parser
 @needs_assets
 def test_byte_identical_offline_fresh_processes():

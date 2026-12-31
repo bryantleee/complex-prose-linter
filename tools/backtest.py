@@ -9,11 +9,9 @@ from prose_complexity import Config
 from prose_complexity.cli import unique_object
 
 if __package__:
-    from .evaluate import reference_thresholds, triggered
+    from .evaluate import ORIGINAL, reference_thresholds, triggered
 else:
-    from evaluate import reference_thresholds, triggered
-
-ORIGINAL = {"nested_clauses", "subject_predicate_gap", "noun_stack"}
+    from evaluate import ORIGINAL, reference_thresholds, triggered
 
 
 def paired_rows(scan, baseline):

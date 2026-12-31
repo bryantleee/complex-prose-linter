@@ -6,7 +6,7 @@ from typing import Protocol
 
 from .config import Config
 from .records import AnalysisError, Sentence, validate_document
-from .rules import counted, measure, message
+from .rules import RULES, counted, measure
 
 
 class Parser(Protocol):
@@ -53,13 +53,14 @@ def analyze(
         }
         warnings = [
             {
-                "rule": key,
+                "rule": rule.id,
                 "span": list(evidence.span),
                 "value": evidence.value,
-                "message": message(key, evidence.value),
+                "message": rule.message(evidence.value),
             }
-            for key, evidence in measurements.items()
-            if evidence is not None and evidence.value >= thresholds[key]
+            for rule in RULES
+            if (evidence := measurements[rule.id]) is not None
+            and evidence.value >= thresholds[rule.id]
         ]
         warnings.sort(key=lambda warning: (*warning["span"], warning["rule"]))
         start, end = sentence.span

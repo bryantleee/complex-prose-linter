@@ -12,16 +12,19 @@ GRID = {
     "subject_predicate_gap": (7, 10, 12, 16),
     "noun_stack": (3, 4, 5, 6),
 }
+# Every complete set of rules that a saved scan can contain. When the rules change,
+# append the new set and keep the old ones, so that earlier scans stay comparable.
+ORIGINAL = frozenset({"nested_clauses", "subject_predicate_gap", "noun_stack"})
+SEVEN = ORIGINAL | {"complex_fragment", "modifier_distance", "modifier_chain", "pronoun_density"}
+NINE = SEVEN | {"unmarked_clause", "long_sentence"}
+RULE_SETS = (ORIGINAL, SEVEN, NINE)
 
 
 def reference_thresholds(rows):
-    """Accept complete three-, seven- or nine-rule scans, never a mixture."""
+    """Accept scans with one complete set of rules, never a mixture."""
     defaults = Config().thresholds()
-    seven = defaults.keys() - {"unmarked_clause", "long_sentence"}
     keys = rows[0]["metrics"].keys()
-    if keys not in (GRID.keys(), seven, defaults.keys()) or any(
-        row["metrics"].keys() != keys for row in rows
-    ):
+    if keys not in RULE_SETS or any(row["metrics"].keys() != keys for row in rows):
         raise ValueError("inconsistent or unsupported scan metrics")
     return {key: value for key, value in defaults.items() if key in keys}
 

@@ -91,13 +91,30 @@ def test_tuning_uses_new_rules_when_available_and_accepts_historical_scans():
     original = {**current, "metrics": dict.fromkeys(evaluation.GRID, 0)}
     old_config, _ = evaluation.tune([original])
     assert old_config.keys() == evaluation.GRID.keys()
-    seven = {k: v for k, v in metrics.items() if k not in {"unmarked_clause", "long_sentence"}}
+    seven = {k: v for k, v in metrics.items() if k in evaluation.SEVEN}
     previous = {**current, "metrics": seven}
     assert evaluation.reference_thresholds([previous]).keys() == seven.keys()
     with pytest.raises(ValueError, match="inconsistent"):
         evaluation.reference_thresholds([previous, current])
     with pytest.raises(ValueError, match="inconsistent"):
         evaluation.reference_thresholds([original, current])
+
+
+def test_current_rules_are_the_latest_recorded_set():
+    # Fails when a rule is added until evaluate.py records the new set.
+    assert Config().thresholds().keys() == evaluation.RULE_SETS[-1]
+
+
+def test_adding_a_rule_keeps_earlier_scans_readable(monkeypatch):
+    class Future:
+        def thresholds(self):
+            return {**Config().thresholds(), "tenth_rule": 1}
+
+    monkeypatch.setattr(evaluation, "Config", Future)
+    assert [len(rules) for rules in evaluation.RULE_SETS[:3]] == [3, 7, 9]
+    for rules in evaluation.RULE_SETS:
+        rows = [{"metrics": dict.fromkeys(rules, 0)}]
+        assert evaluation.reference_thresholds(rows).keys() == rules
 
 
 def test_backtest_counts_sentences_once_and_reapplies_thresholds(tmp_path):
@@ -140,7 +157,7 @@ def test_backtest_counts_sentences_once_and_reapplies_thresholds(tmp_path):
 
 def test_paired_scan_replays_thresholds_and_reports_removals(tmp_path):
     settings = Config().thresholds()
-    prior = settings.keys() - {"unmarked_clause", "long_sentence"}
+    prior = evaluation.SEVEN
     row = {"document": "a.h", "text": "Go.", "span": [0, 3], "context": "Go.", "word_count": 1}
     data = {"revision": "rev", "runtime_profile": "test"}
     old = [

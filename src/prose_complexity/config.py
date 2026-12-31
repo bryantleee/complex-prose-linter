@@ -1,34 +1,30 @@
 """Strict rule configuration, independent of parser installation."""
 
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, make_dataclass
 
 from .records import AnalysisError
-from .rules import RULE_MINIMUMS
+from .rules import RULES
+
+# One integer field per rule, so a rule's default lives only in its table entry.
+Thresholds = make_dataclass(
+    "Thresholds", [(rule.id, int, rule.default) for rule in RULES], frozen=True
+)
 
 
 @dataclass(frozen=True)
-class Config:
-    nested_clauses: int = 2
-    subject_predicate_gap: int = 7
-    noun_stack: int = 3
-    complex_fragment: int = 12
-    modifier_distance: int = 4
-    modifier_chain: int = 4
-    pronoun_density: int = 5
-    unmarked_clause: int = 4
-    long_sentence: int = 35
-
+class Config(Thresholds):
     def __post_init__(self) -> None:
-        for key, value in asdict(self).items():
-            if type(value) is not int or value < RULE_MINIMUMS[key]:
+        for rule in RULES:
+            value = getattr(self, rule.id)
+            if type(value) is not int or value < rule.minimum:
                 raise AnalysisError(
-                    f"invalid configuration: {key} must be an integer >= {RULE_MINIMUMS[key]}"
+                    f"invalid configuration: {rule.id} must be an integer >= {rule.minimum}"
                 )
 
     @classmethod
     def from_mapping(cls, values: Mapping) -> "Config":
-        if not isinstance(values, Mapping) or set(values) - RULE_MINIMUMS.keys():
+        if not isinstance(values, Mapping) or set(values) - {rule.id for rule in RULES}:
             raise AnalysisError("invalid configuration: expected an object of known thresholds")
         return cls(**values)
 
